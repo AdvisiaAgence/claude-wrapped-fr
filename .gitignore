@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+# fichiers générés
+claude-wrapped-*.html
+claude-wrapped-*.json
+# prototype version navigateur (non publié)
+web/
+scripts/test-web-engine.mjs
