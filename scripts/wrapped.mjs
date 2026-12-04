@@ -151,7 +151,7 @@ fs.writeFileSync(htmlPath, html);
 
 const t = data.totals;
 log('');
-log(`Terminé. ${VIDEO ? '' : (t.prompts || 0).toLocaleString('fr-FR') + ' prompts, '}${t.activeHours.toLocaleString('fr-FR')} heures, ${t.activeDays} jours actifs, modèle n°1 ${models[0]?.name || 'n/a'}, personnalité ${persona.name}.`);
+log(`Terminé. ${VIDEO ? '' : (t.prompts || 0).toLocaleString('fr-FR') + ' prompts, '}${t.activeHours.toLocaleString('fr-FR')} heures, ${t.activeDays} jours actifs, modèle n°1 ${models[0]?.name || 'n/a'}${VIDEO ? '' : ', personnalité ' + persona.name}.`);
 if (chat) log(`App Claude : ${chat.conversations.toLocaleString('fr-FR')} conversations, ${chat.messages.toLocaleString('fr-FR')} messages, ${chat.artifacts} artefacts.`);
 if (data.coverage.partial) log(`Note : ton historique Claude Code commence le ${codeFirstDay}. Claude Code efface les transcripts après 30 jours sauf si cleanupPeriodDays est augmenté.`);
 console.log(htmlPath);
