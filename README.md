@@ -1,5 +1,7 @@
 # Claude Wrapped FR
 
+> **Reçois les prochains outils Advisia → https://advisia.agency/claude-wrapped**
+
 Ton année avec Claude Code, racontée façon Spotify Wrapped, en français. Tes heures avec Claude face aux heures où Claude a travaillé pour toi (souvent presque le double), tes jours actifs, ta plus longue série, tes commits, tes lignes de code, tes tokens, ton modèle préféré et ce que ton année aurait coûté au prix de l’API. Une story animée avec sa musique, un quiz, et une carte récap à poster.
 
 Présenté par [Advisia](https://advisia.agency/claude-wrapped). Projet non officiel, non affilié à Anthropic ni à Spotify.

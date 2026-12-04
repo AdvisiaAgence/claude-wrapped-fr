@@ -35,8 +35,21 @@ body{display:grid;place-items:center;transition:background .8s ease}
 .nav:hover{background:rgba(255,255,255,.2)}
 @media (max-width:900px){.nav{display:none}}
 /* slides */
-.slide{position:absolute;inset:0;padding:17cqw 8cqw 9cqw;display:flex;flex-direction:column;overflow:clip;opacity:0;pointer-events:none;transition:opacity .45s ease}
-.slide.active{opacity:1;pointer-events:auto}
+.slide{position:absolute;inset:0;padding:17cqw 8cqw 9cqw;display:flex;flex-direction:column;overflow:clip;opacity:0;pointer-events:none;z-index:1;transform:scale(1.08);clip-path:circle(0% at var(--ox,50%) var(--oy,62%))}
+.slide.active{opacity:1;pointer-events:auto;z-index:3;transform:none;clip-path:circle(150% at var(--ox,50%) var(--oy,62%));transition:clip-path .85s cubic-bezier(.65,0,.35,1),transform 1s cubic-bezier(.2,.9,.2,1)}
+.slide.leaving{opacity:1;z-index:2;clip-path:none;transform:scale(.92);filter:brightness(.55) saturate(.8);transition:transform .9s cubic-bezier(.4,0,.2,1),filter .9s ease}
+@media (prefers-reduced-motion:reduce){.slide,.slide.active,.slide.leaving{transition:opacity .3s!important;transform:none!important;clip-path:none!important;filter:none!important}}
+/* fond vivant : deux halos de couleur qui dérivent lentement */
+.glow{position:absolute;inset:-35%;pointer-events:none;z-index:0;opacity:.5;filter:blur(7cqw);background:radial-gradient(circle at 25% 25%,var(--g1),transparent 42%),radial-gradient(circle at 75% 75%,var(--g2),transparent 42%);animation:glowmove 14s ease-in-out infinite alternate}
+@keyframes glowmove{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(6%,-5%) rotate(25deg)}}
+/* pulsation sur le rythme */
+.slide .shapes{transition:transform .28s cubic-bezier(.2,.9,.2,1)}
+.beat .slide.active .shapes{transform:scale(1.045);transition-duration:.06s}
+.beat .slide.active .glow{opacity:.75}
+/* titres d'intro en typo animée */
+.kin .w{display:inline-block;opacity:0}
+.active .kin .w{animation:kin .8s cubic-bezier(.2,1.4,.3,1) both;animation-delay:var(--d,0s)}
+@keyframes kin{0%{opacity:0;transform:translateY(60%) rotate(6deg) scale(.6)}100%{opacity:1;transform:none}}
 .slide .shapes{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .slide .content{position:relative;z-index:2;display:flex;flex-direction:column;height:100%}
 .a{opacity:0}
@@ -164,6 +177,7 @@ body{display:grid;place-items:center;transition:background .8s ease}
 .stampw{position:absolute;left:4cqw;top:-2cqw;opacity:0}
 .active .stampw{animation:zoomb .8s cubic-bezier(.3,1.6,.4,1) both;animation-delay:var(--d)}
 .stamp{width:30cqw;height:30cqw;border-radius:50%;display:grid;place-items:center;background:#FF7AB8;color:#161412;font:800 10cqw/1 var(--display);letter-spacing:-.04em;transform:rotate(-12deg);box-shadow:0 0 0 1.4cqw #161412,0 0 0 2.2cqw #FF7AB8}
+.more{color:inherit;font:700 2.6cqw/1.4 var(--mono);text-decoration:underline;text-underline-offset:.5cqw;position:relative;z-index:35}
 /* série */
 .streak{display:grid;grid-template-columns:repeat(5,1fr);gap:2.6cqw}
 .streak i{aspect-ratio:1;border-radius:2cqw;background:rgba(22,20,18,.12);display:grid;place-items:center;font:800 5.4cqw/1 var(--display)}
@@ -179,13 +193,13 @@ body{display:grid;place-items:center;transition:background .8s ease}
 .gitg .dotpop{opacity:0;transform-box:fill-box;transform-origin:center}
 .active .gitg .dotpop{animation:pop .5s cubic-bezier(.3,1.6,.4,1) both;animation-delay:var(--d)}
 /* lignes */
-.code-bg{position:absolute;inset:0;overflow:hidden;opacity:.5;padding:0 6cqw}
+.code-bg{position:absolute;inset:0;overflow:hidden;opacity:.28;padding:0 6cqw}
 .code-bg .scroll{animation:scrollY 18s linear infinite}
 @keyframes scrollY{to{transform:translateY(-50%)}}
 .cl{display:flex;gap:1.6cqw;align-items:center;height:5.4cqw}
 .cl b{font:500 2.4cqw/1 var(--mono);width:6cqw;opacity:.6}
 .cl i{height:2.2cqw;border-radius:1cqw;display:block}
-.card-num{background:#0F3B2D;border:.6cqw solid #A3F0C4;border-radius:5cqw;padding:6cqw 5cqw;box-shadow:0 0 0 2cqw rgba(15,59,45,.7)}
+.card-num{position:relative}
 /* fichiers */
 .files{display:grid;grid-template-columns:repeat(8,1fr);gap:2cqw 2.4cqw}
 .files i{aspect-ratio:.78;border-radius:1cqw;clip-path:polygon(0 0,70% 0,100% 28%,100% 100%,0 100%);opacity:0;transform:translateY(-70cqw) rotate(-20deg)}
@@ -340,7 +354,8 @@ const Music = (() => {
   }
   const env = (g, t, a, peak, dec) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); };
   function noiseSrc(t, dur) { const s = ctx.createBufferSource(); s.buffer = noise; s.start(t, Math.random()); s.stop(t + dur); return s; }
-  function kick(t, v = 1, long = 0) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(40, t + .13 + long*.2); env(g, t, .003, .9*v, .32 + long); o.connect(g); g.connect(master); o.start(t); o.stop(t + .5 + long); }
+  function pulse(t) { const st = document.getElementById('stage'); if (!st) return; setTimeout(() => { st.classList.add('beat'); setTimeout(() => st.classList.remove('beat'), 110); }, Math.max(0, (t - ctx.currentTime) * 1000)); }
+  function kick(t, v = 1, long = 0) { pulse(t); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(40, t + .13 + long*.2); env(g, t, .003, .9*v, .32 + long); o.connect(g); g.connect(master); o.start(t); o.stop(t + .5 + long); }
   function clap(t) { const s = noiseSrc(t, .3), bp = ctx.createBiquadFilter(), g = ctx.createGain(); bp.type='bandpass'; bp.frequency.value=1600; bp.Q.value=.9; env(g, t, .002, .35, .16); s.connect(bp); bp.connect(g); g.connect(master); g.connect(verbIn); }
   function hat(t, v = 1) { const s = noiseSrc(t, .1), hp = ctx.createBiquadFilter(), g = ctx.createGain(); hp.type='highpass'; hp.frequency.value=7500; env(g, t, .001, .12*v, .045); s.connect(hp); hp.connect(g); g.connect(master); }
   function bass(t, n, dur) { const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain(); o.type='sawtooth'; o.frequency.value=f(n); lp.type='lowpass'; lp.frequency.setValueAtTime(1300,t); lp.frequency.exponentialRampToValueAtTime(380,t+dur); env(g, t, .006, .2, dur); o.connect(lp); lp.connect(g); g.connect(master); o.start(t); o.stop(t+dur+.05); }
@@ -421,15 +436,16 @@ add({ id: 'cover', theme: 'cream', dur: 0, energy: 0, html: () => `
     <div class="body a mt2" style="--d:.45s;max-width:72cqw">Chaque session, chaque commit et chaque nuit blanche avec Claude, réunis en une seule histoire.</div>
     <div class="spacer"></div>
     <div class="a" style="--d:.7s"><button class="start" id="startBtn"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>C’est parti</button></div>
-    <div class="small a mt2" style="--d:.9s">Active le son pour l’expérience complète. Généré à partir de ton historique Claude sur cet ordinateur. Rien n’en sort.</div>
+    <div class="small a mt2" style="--d:.9s">Active le son pour l’expérience complète. Généré à partir de ton historique Claude sur cet ordinateur. Rien n’en sort.<br><a class="more" href="https://advisia.agency/claude-wrapped" target="_blank" rel="noopener">Plus d’outils → advisia.agency/claude-wrapped</a></div>
   </div>` });
 
 // 2. Intro
+const kinW = (txt, d0 = .15, step = .11) => txt.split(' ').map((w, i) => `<span class="w" style="--d:${(d0 + i * step).toFixed(2)}s">${w}</span>`).join(' ');
 add({ id: 'intro', theme: 'orange', dur: 6000, energy: 1, html: () => `
   ${shapes([{k:'circle',x:58,y:-6,w:70,c:'#FF8E5E',t:16},{k:'star',x:-10,y:70,w:46,c:'#161412',t:20,r:60},{k:'stripes',x:68,y:74,w:34,c:'#FFF6EA',o:.5}])}
   <div class="content" style="justify-content:center">
-    <div class="h1 a" style="--d:.15s">${YEAR} a été une grosse année avec Claude.</div>
-    <div class="h3 a mt3" style="--d:1.4s">Tu as demandé. Claude a construit.<br>On revient sur tout ça.</div>
+    <div class="h1 kin" style="font-size:15cqw">${kinW(YEAR + ' a été une grosse année avec Claude.')}</div>
+    <div class="h3 a mt3" style="--d:1.3s">Tu as demandé. Claude a construit.<br>On revient sur tout ça.</div>
   </div>` });
 
 // 3. Premier prompt (jamais en mode vidéo)
@@ -704,9 +720,8 @@ if (VIDEO) {
         <div class="spacer"></div>
         ${hitNum(big[0] * 10, { max: 30, d: .3, color: '#C8F43A', dec: 1, suffix: big[1], size: 30, burst: ['#C8F43A', '#FF7AB8', '#FFC53D'] })}
         <div class="h2">${words('de tokens traités.', .5)}</div>
+        <div class="h3 a mt2" style="--d:1.6s">Dont ${short(T.output)} écrits par Claude.</div>
         <div class="spacer"></div>
-        <div class="stack a" style="--d:1.3s">${parts.map((p, i) => `<i style="flex:${Math.max(p[1] / tot, .03)};background:${p[2]};--d:${(1.4 + i * .25).toFixed(2)}s"></i>`).join('')}</div>
-        <div class="legend mt1">${parts.map((p, i) => `<span class="a" style="--d:${(1.6 + i * .15).toFixed(2)}s"><i style="background:${p[2]}"></i>${p[0]} · ${short(p[1])}</span>`).join('')}</div>
       </div>` });
   }
 
@@ -726,7 +741,6 @@ if (VIDEO) {
           <div>${hitNum(lh, { max: 34, d: .4, burst: ['#161412', '#6C4BFF', '#FFF6EA'] })}<div class="h2">heures</div></div>
         </div>
         <div class="spacer"></div>
-        <div class="timeline a" style="--d:.6s"><span class="fillt"></span>${Array.from({ length: days }, (_, i) => `<b style="left:${(i / days * 100).toFixed(1)}%">J${i + 1}</b>`).join('')}</div>
         <div class="h3 a mt2" style="--d:2.2s">Plus de ${fmt(Math.floor(lh / 24))} jours avec Claude au travail.</div>
         <div class="foot a" style="--d:2.6s">Temps d’activité cumulé dans une même session, pauses de plus de 10 minutes exclues.</div>
       </div>` });
@@ -952,6 +966,7 @@ add({ id: 'summary', theme: 'ink', dur: 0, energy: 1, html: () => `
     <div class="actions"><button id="saveBtn">Enregistrer l’image</button><button class="ghost" id="shareBtn">Partager</button><button class="ghost" id="replayBtn">Revoir</button></div>
     ${!VIDEO && D.coverage?.partial ? `<div class="foot" style="text-align:center;margin-top:2.4cqw">Ton historique ${CH ? 'Claude Code ' : ''}commence le ${dateLong(D.coverage.codeFirstDay || D.coverage.firstDay)}. Par défaut, Claude Code efface les sessions de plus de 30 jours. Ajoute "cleanupPeriodDays": 400 dans ~/.claude/settings.json pour un Wrapped complet l’an prochain.</div>` : ''}
     <div class="presented">Présenté par Advisia</div>
+    <a class="more" href="https://advisia.agency/claude-wrapped" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:1.6cqw">Plus d’outils → advisia.agency/claude-wrapped</a>
     <div class="unofficial">Projet non officiel, non affilié à Anthropic ni à Spotify.</div>
   </div>`,
   enter(el) { Card.mount(el); } });
@@ -1024,7 +1039,7 @@ const Card = (() => {
     // pied de carte
     x.fillStyle = th.fg; x.globalAlpha = .25; x.fillRect(80, 1770, 920, 3); x.globalAlpha = 1;
     x.font = M(700, 26); x.fillText('PRÉSENTÉ PAR ADVISIA', 80, 1846);
-    x.textAlign = 'right'; x.font = M(700, 20); x.globalAlpha = .7; x.fillText('Projet non officiel', 1000, 1846); x.globalAlpha = 1; x.textAlign = 'left';
+    x.textAlign = 'right'; x.font = M(700, 20); x.globalAlpha = .7; x.fillText('advisia.agency/claude-wrapped', 1000, 1846); x.globalAlpha = 1; x.textAlign = 'left';
     return c;
   }
   function roundRect(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
@@ -1047,7 +1062,9 @@ const Card = (() => {
 const Player = (() => {
   const stage = $('#stage'), host = $('#slides'), barsEl = $('#bars');
   let idx = 0, t0 = 0, elapsed = 0, paused = false, raf = 0, holdTimer = 0, held = false, started = false, waitUntil = 0;
-  host.innerHTML = S.map((s, i) => `<section class="slide" data-i="${i}" style="background:${P[s.theme].bg};color:${P[s.theme].fg}">${s.html()}</section>`).join('');
+  const GL = ['#6C4BFF', '#FF7AB8', '#C8F43A', '#55C6F5', '#FFC53D', '#E2653A'];
+  const ORG = [['50%','62%'],['85%','20%'],['15%','85%'],['80%','80%'],['20%','25%'],['50%','40%']];
+  host.innerHTML = S.map((s, i) => `<section class="slide" data-i="${i}" style="background:${P[s.theme].bg};color:${P[s.theme].fg};--g1:${P[s.theme].ac};--g2:${GL[i % GL.length] === P[s.theme].bg ? GL[(i + 1) % GL.length] : GL[i % GL.length]};--ox:${ORG[i % ORG.length][0]};--oy:${ORG[i % ORG.length][1]}">${s.html()}</section>`).join('');
   barsEl.innerHTML = S.map(() => '<div class="bar"><i></i></div>').join('');
   const slides = [...host.children], fills = [...barsEl.querySelectorAll('i')];
 
@@ -1066,7 +1083,8 @@ const Player = (() => {
   function show(i) {
     idx = Math.max(0, Math.min(S.length - 1, i));
     const s = S[idx], el = slides[idx];
-    slides.forEach((x, j) => { if (j !== idx) x.classList.remove('active'); });
+    slides.forEach((x, j) => { if (j === idx) return; if (x.classList.contains('active')) { x.classList.add('leaving'); clearTimeout(x._lv); x._lv = setTimeout(() => x.classList.remove('leaving'), 950); } x.classList.remove('active'); });
+    el.classList.remove('leaving');
     el.classList.remove('active'); void el.offsetWidth; el.classList.add('active');
     const pal = P[s.theme];
     stage.style.color = pal.fg; $('#chrome').style.color = pal.fg; barsEl.style.color = pal.fg;
