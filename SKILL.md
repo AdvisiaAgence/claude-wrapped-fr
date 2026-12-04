@@ -1,6 +1,6 @@
 ---
 name: claude-wrapped
-description: À utiliser quand quelqu’un tape /claude-wrapped ou demande « claude wrapped », « mon année avec Claude », « mon Wrapped Claude » ou un récap façon Spotify Wrapped de son usage de Claude. Lit l’historique Claude Code local et génère une story animée en français (tes heures face aux heures de travail de Claude, commits, lignes, tokens, modèle préféré, coût au prix de l’API) avec une carte récap à partager. Version partage par défaut, sans rien de personnel. Rien n’est envoyé.
+description: À utiliser quand quelqu’un tape /claude-wrapped ou demande « claude wrapped », « mon année avec Claude », « mon Wrapped Claude » ou un récap animé de son année avec Claude Code. Lit l’historique Claude Code local et génère une story animée en français (tes heures face aux heures de travail de Claude, commits, lignes, tokens, modèle préféré, coût au prix de l’API) avec une carte récap à partager. Version partage par défaut, sans rien de personnel. Rien n’est envoyé.
 argument-hint: "[--complet] [--name Camille] [--year 2026] [--chat <export claude.ai>]"
 ---
 
