@@ -1,6 +1,6 @@
 # Claude Wrapped FR
 
-Ton année avec Claude Code, racontée façon Spotify Wrapped, en français. Tes heures avec Claude, tes jours actifs, ta plus longue série, tes commits, tes lignes de code, tes tokens, ton modèle préféré, ce que ton année aurait coûté au prix de l’API et ta personnalité Claude. Une story animée avec sa musique, un quiz, et une carte récap à poster.
+Ton année avec Claude Code, racontée façon Spotify Wrapped, en français. Tes heures avec Claude face aux heures où Claude a travaillé pour toi (souvent presque le double), tes jours actifs, ta plus longue série, tes commits, tes lignes de code, tes tokens, ton modèle préféré et ce que ton année aurait coûté au prix de l’API. Une story animée avec sa musique, un quiz, et une carte récap à poster.
 
 Présenté par [Advisia](https://advisia.agency/claude-wrapped). Projet non officiel, non affilié à Anthropic ni à Spotify.
 
@@ -39,8 +39,8 @@ node "$env:USERPROFILE\.claude\skills\claude-wrapped-fr\scripts\wrapped.mjs"
 
 ## Deux versions
 
-- **Version partage (par défaut)** : rien de personnel à l’écran. Pas de premier prompt, pas de noms de projets, pas de chemins, pas de prénom deviné. Un gros chiffre animé par diapositive, idéal pour filmer ton écran ou poster la carte récap. Fichier `~/claude-wrapped/claude-wrapped-<année>.html`.
-- **Version complète** (`--complet`) : ajoute ton premier prompt de l’année, tes projets phares, tes genres, tes langages, ton horloge Claude et les petits détails (« s’il te plaît », Échap…). À garder pour toi. Fichier `~/claude-wrapped/claude-wrapped-<année>-complet.html`.
+- **Version partage (par défaut)** : rien de personnel à l’écran. Pas de premier prompt, pas de noms de projets, pas de chemins, pas de prénom deviné. Un gros chiffre animé par diapositive, avec le duel « tes heures contre celles de Claude », idéal pour filmer ton écran ou poster la carte récap. Fichier `~/claude-wrapped/claude-wrapped-<année>.html`.
+- **Version complète** (`--complet`) : ajoute ta personnalité Claude, ton premier prompt de l’année, tes projets phares, tes genres, tes langages, ton horloge Claude et les petits détails (« s’il te plaît », Échap…). À garder pour toi. Fichier `~/claude-wrapped/claude-wrapped-<année>-complet.html`.
 
 Options : `--complet`, `--name Camille` (prénom affiché), `--year 2025`, `--chat <export claude.ai .zip>`, `--out <dossier>`, `--no-open`.
 

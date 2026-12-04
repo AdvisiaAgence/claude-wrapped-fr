@@ -153,6 +153,17 @@ body{display:grid;place-items:center;transition:background .8s ease}
 .active .zoomb{animation:zoomb .8s cubic-bezier(.3,1.6,.4,1) both;animation-delay:var(--d,0s)}
 @keyframes zoomb{0%{opacity:0;transform:scale(2.4);filter:blur(1.5cqw)}100%{opacity:1;transform:none;filter:none}}
 @keyframes growx{to{transform:none}}
+/* duo d'heures */
+.duo{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:7cqw;align-items:end;height:84cqw}
+.duo .col{display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-height:0}
+.duo .dn{margin-bottom:2cqw}
+.duo .dbar{border-radius:4cqw 4cqw 1.2cqw 1.2cqw;transform:scaleY(0);transform-origin:bottom;flex:none;max-height:58cqw}
+.active .duo .dbar{animation:growy 1.5s cubic-bezier(.2,.9,.2,1) both;animation-delay:var(--d)}
+@keyframes growy{to{transform:none}}
+.duo .dl{font:800 5cqw/1 var(--display);margin-top:2.4cqw;text-transform:uppercase;letter-spacing:.02em}
+.stampw{position:absolute;left:4cqw;top:-2cqw;opacity:0}
+.active .stampw{animation:zoomb .8s cubic-bezier(.3,1.6,.4,1) both;animation-delay:var(--d)}
+.stamp{width:30cqw;height:30cqw;border-radius:50%;display:grid;place-items:center;background:#FF7AB8;color:#161412;font:800 10cqw/1 var(--display);letter-spacing:-.04em;transform:rotate(-12deg);box-shadow:0 0 0 1.4cqw #161412,0 0 0 2.2cqw #FF7AB8}
 /* série */
 .streak{display:grid;grid-template-columns:repeat(5,1fr);gap:2.6cqw}
 .streak i{aspect-ratio:1;border-radius:2cqw;background:rgba(22,20,18,.12);display:grid;place-items:center;font:800 5.4cqw/1 var(--display)}
@@ -497,9 +508,9 @@ function addDays(withStreak) {
 }
 
 // Modèle préféré
-function addModel() {
+function addModel(tease = true) {
   if (!topModel) return;
-  add({ id: 'model-tease', theme: 'night', dur: 3800, energy: 2, cue: 'riser', html: () => `
+  if (tease) add({ id: 'model-tease', theme: 'night', dur: 3800, energy: 2, cue: 'riser', html: () => `
     ${shapes([{k:'ring',x:10,y:30,w:80,c:'#FF7AB8',t:8,o:.6},{k:'ring',x:24,y:38,w:52,c:'#6C4BFF',t:10,o:.8}])}
     <div class="content" style="justify-content:center;text-align:center">
       <div class="h2 a" style="--d:.1s">Parmi tous les modèles utilisés cette année,</div>
@@ -581,7 +592,7 @@ if (VIDEO) {
   // Gerbe de formes qui explosent autour du chiffre à l'arrivée du compteur
   const burst = (cols) => `<div class="burst">${Array.from({ length: 16 }, (_, i) => `<i style="--a:${i * 22.5}deg;--r:${30 + (i * 7) % 18}cqw;background:${cols[i % cols.length]};width:${2.2 + (i % 3)}cqw;height:${2.2 + (i % 3)}cqw;border-radius:${i % 2 ? '50%' : '.6cqw'}"></i>`).join('')}</div>`;
   // Chiffre géant avec count-up, choc à l'arrivée et gerbe de formes
-  const hitNum = (n, o = {}) => `<div class="numwrap">${burst(o.burst || ['#C8F43A', '#FF7AB8', '#FFC53D', '#55C6F5'])}<div class="big a ${o.cls || ''}" style="--d:${o.d ?? .4}s;font-size:${o.size || bigSize(o.display || fmt(n), o.max || 40)}cqw;color:${o.color || 'inherit'};white-space:nowrap" data-count="${n}" data-hit${o.dec ? ` data-dec="${o.dec}"` : ''}${o.suffix ? ` data-suffix="${o.suffix}"` : ''}>0</div></div>`;
+  const hitNum = (n, o = {}) => `<div class="numwrap">${burst(o.burst || ['#C8F43A', '#FF7AB8', '#FFC53D', '#55C6F5'])}<div class="big a ${o.cls || ''}" style="--d:${o.d ?? .4}s;font-size:${o.size || Math.min(o.max || 48, 190 / Math.max(1, String(o.display || fmt(n)).length))}cqw;color:${o.color || 'inherit'};white-space:nowrap" data-count="${n}" data-hit${o.dec ? ` data-dec="${o.dec}"` : ''}${o.suffix ? ` data-suffix="${o.suffix}"` : ''}>0</div></div>`;
 
   addQuiz();
 
@@ -594,8 +605,26 @@ if (VIDEO) {
       ${hitNum(hours, { size: 44, d: .35, burst: ['#161412', '#6C4BFF', '#FFF6EA'] })}
       <div class="h2">${words('heures avec Claude.', .5)}</div>
       <div class="pill pop mt3" style="--d:1.9s;background:#161412;color:#FF7AB8">= ${fmt(Math.round(hours / 24))} jours complets, jour et nuit</div>
-      ${T.claudeHours > hours * 1.15 ? `<div class="body a mt2" style="--d:2.3s">Et <b>${fmt(T.claudeHours)} heures</b> de travail de Claude, avec les sessions en parallèle.</div>` : ''}
     </div>` });
+
+  // Le moment drôle : pendant ce temps, Claude a travaillé presque deux fois plus
+  if (T.claudeHours > hours * 1.15) {
+    const ratio = T.claudeHours / Math.max(1, hours), you = Math.max(5, hours / T.claudeHours * 54);
+    const rTxt = '×' + ratio.toFixed(1).replace('.', ',');
+    add({ id: 'duo', theme: 'ink', dur: 8500, energy: 4, cue: 'riser', html: () => `
+      ${shapes([{k:'star',x:78,y:88,w:22,c:'#C8F43A',r:180,t:6},{k:'circle',x:-16,y:-6,w:40,c:'#6C4BFF',o:.5}])}
+      <div class="content">
+        <div class="kicker a" style="--d:.1s">Pendant ce temps…</div>
+        <div class="h2 mt1">${words('Claude a travaillé encore plus que toi.', .15, .08)}</div>
+        <div class="duo mt3">
+          <div class="col"><div class="dn">${hitNum(hours, { size: 15, d: .5, color: '#FF7AB8', suffix: ' h', burst: ['#FF7AB8'] })}</div><div class="dbar" style="height:${you.toFixed(1)}cqw;background:#FF7AB8;--d:.4s"></div><div class="dl">Toi</div></div>
+          <div class="col"><div class="dn">${hitNum(T.claudeHours, { size: 15, d: 1, color: '#C8F43A', suffix: ' h', burst: ['#C8F43A', '#FFC53D', '#FF7AB8', '#55C6F5'] })}</div><div class="dbar" style="height:54cqw;background:#C8F43A;--d:.9s"></div><div class="dl">Claude</div></div>
+          <div class="stampw" style="--d:2.6s"><div class="stamp">${rTxt}</div></div>
+        </div>
+        <div class="h3 a mt2" style="--d:2.9s">${ratio >= 1.6 ? 'Presque le double.' : 'Il ne s’arrête jamais.'} Claude bossait pendant que tu faisais autre chose.</div>
+        <div class="foot a" style="--d:3.2s">Temps Claude : tes sessions et agents qui tournaient en parallèle, cumulés. Temps réel : les heures où au moins une session était active.</div>
+      </div>` });
+  }
 
   addDays(false);
 
@@ -648,22 +677,6 @@ if (VIDEO) {
       </div>` });
   }
 
-  // Fichiers : une pluie d'icônes
-  if (T.filesTouched) {
-    const nIco = 48, per = Math.max(1, Math.round(T.filesTouched / nIco));
-    const ic = ['#161412', '#FFF6EA', '#E2653A', '#6C4BFF'];
-    add({ id: 'files', theme: 'sky', dur: 7000, energy: 3, html: () => `
-      ${shapes([{k:'star',x:76,y:-4,w:28,c:'#FFF6EA',r:90,t:9}])}
-      <div class="content">
-        <div class="kicker a" style="--d:.1s">Sur le terrain</div>
-        <div class="files mt3">${Array.from({ length: nIco }, (_, i) => `<i style="--d:${(.2 + ((i * 7) % nIco) * .025).toFixed(3)}s;background:${ic[i % 4]}"></i>`).join('')}</div>
-        <div class="spacer"></div>
-        ${hitNum(T.filesTouched, { max: 30, d: 1.2, burst: ['#161412', '#E2653A', '#FFF6EA'] })}
-        <div class="h2 mt1">${words('fichiers créés ou modifiés.', 1.4)}</div>
-        <div class="small a mt1" style="--d:2.2s;opacity:.8">Une icône ≈ ${fmt(per)} fichiers</div>
-      </div>` });
-  }
-
   // Actions de Claude : des bandeaux de noms d'outils qui défilent
   if (T.toolCalls) {
     const names = (D.tools || []).map(t => t.name === 'MCP' ? 'Connecteurs' : t.name === 'Agent' || t.name === 'Task' ? 'Sous-agents' : t.name);
@@ -676,20 +689,6 @@ if (VIDEO) {
           ${hitNum(T.toolCalls, { max: 22, d: .4, color: '#E2653A', burst: ['#FFF6EA', '#161412', '#FFC53D'] })}
           <div class="h3">${words('actions lancées par Claude', .6, .08)}</div>
         </div>
-      </div>` });
-  }
-
-  // Sous-agents : des orbites qui tournent autour de Claude
-  if (T.subagents) {
-    const ring = (r, n, t, c, rev) => `<div class="orbit ${rev ? 'rev' : ''}" style="width:${r}cqw;height:${r}cqw;margin:-${r / 2}cqw 0 0 -${r / 2}cqw;--t:${t}s">${Array.from({ length: n }, (_, i) => `<i style="--a:${(360 / n * i).toFixed(1)}deg;--r:${r / 2}cqw;background:${c};--d:${(.3 + i * .03).toFixed(2)}s"></i>`).join('')}</div>`;
-    add({ id: 'subagents', theme: 'cream', dur: 7500, energy: 3, html: () => `
-      <div class="orbits">${ring(40, 8, 9, '#E2653A')}${ring(62, 14, 14, '#6C4BFF', true)}${ring(84, 22, 22, '#161412')}<div class="core pop" style="--d:.2s">Claude</div></div>
-      <div class="content">
-        <div class="kicker a" style="--d:.1s">Ton équipe</div>
-        <div class="spacer"></div>
-        ${hitNum(T.subagents, { max: 40, d: 1, color: '#6C4BFF', burst: ['#E2653A', '#6C4BFF', '#161412'] })}
-        <div class="h2">${words('sous-agents mis au travail.', 1.2)}</div>
-        <div class="h3 a mt1" style="--d:2s">Des Claude qui délèguent à d’autres Claude.</div>
       </div>` });
   }
 
@@ -711,7 +710,7 @@ if (VIDEO) {
       </div>` });
   }
 
-  addModel();
+  addModel(false);
 
   // Session la plus longue : une frise de jours qui se remplit, une horloge qui tourne
   if (D.longestSession && D.longestSession.minutes >= 60) {
@@ -754,7 +753,6 @@ if (VIDEO) {
       </div>` });
   }
 
-  addPersona();
 } else {
   // ---------- Version complète ----------
   addDays(true);
@@ -982,19 +980,28 @@ const Card = (() => {
     x.fillStyle = th.fg; x.font = M(700, 30); x.fillText(`CLAUDE WRAPPED ${YEAR}`, 80, 120);
     const nm = firstName ? `L’année ${deName(firstName)}` : 'Mon année'; const hs = fit(nm, 660, 92, 60); x.font = F(800, hs); x.fillText(ell(nm, 660), 80, 230);
     x.font = F(800, hs); x.fillText('avec Claude', 80, 230 + hs);
-    // personnalité
     const p = D.personality || {};
     x.fillStyle = th.panel; roundRect(x, 70, 380, 940, 330, 44); x.fill();
-    x.fillStyle = th.pfg; x.font = M(700, 26); x.fillText('MA PERSONNALITÉ CLAUDE', 120, 450);
-    const pn = p.name || 'Le Bâtisseur'; const ps = fit(pn, 840, 120, 56); x.font = F(800, ps); x.fillText(pn, 120, 450 + ps + 10);
-    { const lg = (p.legend || []).map(l => `${l.letter} ${l.word}`).join('  ·  '); let fs = 34; x.font = M(700, fs); while (fs > 18 && x.measureText(lg).width > 840) { fs -= 1; x.font = M(700, fs); } x.fillText(lg, 120, 660); }
+    if (VIDEO) {
+      // le duo d'heures : moi contre Claude
+      const ch = T.claudeHours || hours, ratio = ch / Math.max(1, hours);
+      x.fillStyle = th.pfg; x.font = M(700, 26); x.fillText('MOI', 120, 450); x.fillText('CLAUDE A TRAVAILLÉ', 530, 450);
+      const a = fmt(hours) + ' h', b = fmt(ch) + ' h';
+      const s1 = fit(a, 360, 130, 60), s2 = fit(b, 400, 130, 60);
+      x.font = F(800, s1); x.fillText(a, 120, 450 + s1 + 4); x.font = F(800, s2); x.fillText(b, 530, 450 + s2 + 4);
+      if (ratio > 1.15) { x.font = M(700, 30); x.fillText(`SOIT ×${ratio.toFixed(1).replace('.', ',')} : CLAUDE BOSSE EN PARALLÈLE`, 120, 665); }
+    } else {
+      x.fillStyle = th.pfg; x.font = M(700, 26); x.fillText('MA PERSONNALITÉ CLAUDE', 120, 450);
+      const pn = p.name || 'Le Bâtisseur'; const ps = fit(pn, 840, 120, 56); x.font = F(800, ps); x.fillText(pn, 120, 450 + ps + 10);
+      { const lg = (p.legend || []).map(l => `${l.letter} ${l.word}`).join('  ·  '); let fs = 34; x.font = M(700, fs); while (fs > 18 && x.measureText(lg).width > 840) { fs -= 1; x.font = M(700, fs); } x.fillText(lg, 120, 660); }
+    }
     const tile = (v, l, sx, sy, w, h, vmax) => {
       x.fillStyle = th.fg; x.globalAlpha = .12; roundRect(x, sx - 10, sy - 10, w, h, 30); x.fill(); x.globalAlpha = 1;
       const vs = fit(v, w - 50, vmax, 40); x.font = F(800, vs); x.fillText(v, sx + 24, sy + h * .48); x.font = M(700, 24); x.fillText(l.toUpperCase(), sx + 24, sy + h * .78); };
     if (VIDEO) {
       // uniquement des gros chiffres, aucun nom de projet
       const stats = [
-        [fmt(timeN), timeU + ' avec Claude'], [fmt(T.activeDays), 'jours actifs'],
+        [fmt(T.activeDays), 'jours actifs'], [fmt(T.longestStreak), 'jours d’affilée'],
         [fmt(T.commits), 'commits'], [short(T.linesWritten), 'lignes écrites'],
         [short(T.tokens), 'tokens'], [short(T.toolCalls), 'actions de Claude'],
         [fmt(D.value?.usd) + ' $', 'au prix de l’API'], D.value?.topPct != null ? [`Top ${dec(D.value.topPct)} %`, 'des utilisateurs'] : [fmt(T.subagents), 'sous-agents'],

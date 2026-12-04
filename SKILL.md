@@ -1,7 +1,7 @@
 ---
 name: claude-wrapped
-description: À utiliser quand quelqu’un tape /claude-wrapped ou demande « claude wrapped », « mon année avec Claude », « mon Wrapped Claude » ou un récap façon Spotify Wrapped de son usage de Claude. Lit l’historique Claude Code local et génère une story animée en français (heures, commits, lignes, tokens, modèle préféré, coût au prix de l’API, personnalité Claude) avec une carte récap à partager. Version partage par défaut, sans rien de personnel. Rien n’est envoyé.
-argument-hint: [--complet] [--name Camille] [--year 2026] [--chat <export claude.ai>]
+description: À utiliser quand quelqu’un tape /claude-wrapped ou demande « claude wrapped », « mon année avec Claude », « mon Wrapped Claude » ou un récap façon Spotify Wrapped de son usage de Claude. Lit l’historique Claude Code local et génère une story animée en français (tes heures face aux heures de travail de Claude, commits, lignes, tokens, modèle préféré, coût au prix de l’API) avec une carte récap à partager. Version partage par défaut, sans rien de personnel. Rien n’est envoyé.
+argument-hint: "[--complet] [--name Camille] [--year 2026] [--chat <export claude.ai>]"
 ---
 
 # Claude Wrapped FR
@@ -20,7 +20,7 @@ Adaptation française de Claude Wrapped de Nate Herk (licence MIT), présentée 
    - Ne pas ajouter `--complet` sauf si la personne demande explicitement la version complète (premier prompt, projets, petits détails). La version partage n’affiche rien de personnel et peut être filmée ou postée.
    - Passer les options qu’elle donne : `--name <prénom>`, `--year <année>`, `--chat <export claude.ai>`.
    - Un gros historique prend une à deux minutes. Le script affiche sa progression puis le chemin de la page, et l’ouvre dans le navigateur.
-3. Lire le JSON écrit à côté de la page (`~/claude-wrapped/claude-wrapped-<année>.json`) et donner un court teaser sans gâcher les révélations : les heures, le modèle préféré, et qu’une personnalité attend à la fin. Puis donner le chemin de la page et dire de monter le son.
+3. Lire le JSON écrit à côté de la page (`~/claude-wrapped/claude-wrapped-<année>.json`) et donner un court teaser sans gâcher les révélations : ses heures, et qu’un duel « toi contre Claude » l’attend. Puis donner le chemin de la page et dire de monter le son.
 4. Si `coverage.partial` vaut true, le dire en une ligne : Claude Code efface les sessions de plus de 30 jours par défaut, et `"cleanupPeriodDays": 400` dans `~/.claude/settings.json` garde une année complète. Ne pas modifier ses réglages sans qu’elle le demande.
 5. Si le script dit qu’il n’y a pas d’historique, la personne a peu utilisé Claude Code sur cet ordinateur. Elle peut ajouter un export claude.ai avec `--chat`.
 
